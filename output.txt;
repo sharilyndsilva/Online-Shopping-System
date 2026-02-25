@@ -1,0 +1,16 @@
+mysql> CREATE DATABASE online_shop;
+    -> ^C
+mysql> create database online_shop;
+    -> \c
+mysql> CREATE DATABASE online_shop;
+    -> /c
+    -> \c
+mysql> CREATE DATABASE online_shop;
+    -> exit
+    -> ^C
+mysql> exi
+    -> exit
+    -> ;
+    -> ^C
+mysql> show databases;
+    -> Terminal close -- exit!
