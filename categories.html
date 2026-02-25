@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categories | ShopEZ</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fas fa-shopping-bag"></i> ShopEZ
+    </div>
+    <div class="nav-links">
+      <a href="categories.html" class="active"><i class="fas fa-th-large"></i> Home</a>
+      <a href="wishlist.html"><i class="fas fa-heart"></i> Wishlist</a>
+      <a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a>
+      <a href="orders.html"><i class="fas fa-box"></i> Orders</a>
+      <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+  </nav>
+
+
+  <div class="container animate-fade">
+    <header style="margin-bottom: 3rem; text-align: center;">
+      <h1 style="font-size: 2.5rem;">Explore <span class="text-gradient">Categories</span></h1>
+      <p style="color: var(--text-muted);">Discover everything you need in one place</p>
+    </header>
+
+    <div id="categories" class="grid">
+      <!-- Categories will be injected here -->
+      <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+        <i class="fas fa-spinner fa-spin fa-2x"></i>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (!localStorage.getItem("user_id")) {
+      window.location.href = "login.html";
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    // Map icons to categories
+    const categoryIcons = {
+      "Electronics": "fa-laptop",
+      "Clothing": "fa-tshirt",
+      "Books": "fa-book",
+      "Home": "fa-home",
+      "Beauty": "fa-sparkles"
+    };
+
+    fetch("http://localhost:3000/categories")
+      .then(res => res.json())
+      .then(data => {
+        let html = "";
+        data.forEach(c => {
+          const icon = categoryIcons[c.category_name] || "fa-tag";
+          html += `
+        <div class="card glass animate-fade">
+          <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem; text-align: center;">
+            <i class="fas ${icon}"></i>
+          </div>
+          <h3 style="text-align: center;">${c.category_name}</h3>
+          <p style="text-align: center; margin-bottom: 1.5rem;">Explore latest ${c.category_name.toLowerCase()} collections</p>
+          <button onclick="goToProducts(${c.category_id})" style="width: 100%;">
+            Explore <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      `;
+        });
+        document.getElementById("categories").innerHTML = html;
+      })
+      .catch(err => {
+        document.getElementById("categories").innerHTML = `<p style="color:var(--danger)">Failed to load categories.</p>`;
+      });
+
+    function goToProducts(cid) {
+      window.location.href = "products.html?category_id=" + cid;
+    }
+  </script>
+
+</body>
+
+</html>

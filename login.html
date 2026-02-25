@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | ShopEZ Premium</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="container">
+  <div class="auth-box glass animate-fade">
+    <div class="nav-brand" style="justify-content: center; margin-bottom: 2rem;">
+      <i class="fas fa-shopping-bag"></i> ShopEZ
+    </div>
+    
+    <h1 class="text-gradient">Welcome Back</h1>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">Please enter your credentials to continue</p>
+
+    <div class="form-group">
+      <label for="email"><i class="fas fa-envelope"></i> Email Address</label>
+      <input type="email" id="email" placeholder="name@example.com" required>
+    </div>
+
+    <div class="form-group">
+      <label for="password"><i class="fas fa-lock"></i> Password</label>
+      <input type="password" id="password" placeholder="••••••••" required>
+    </div>
+
+    <button onclick="login()" style="width: 100%; padding: 1rem; margin-top: 1rem;">
+      Login Now <i class="fas fa-arrow-right"></i>
+    </button>
+
+    <p id="msg" style="color: var(--danger); margin-top: 1rem; font-weight: 500;"></p>
+
+    <div style="margin-top: 2rem; border-top: 1px solid var(--glass-border); padding-top: 1.5rem;">
+      <p style="color: var(--text-muted);">
+        Don't have an account? 
+        <a href="register.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Create one</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const msgEl = document.getElementById("msg");
+
+  if (!email || !password) {
+    msgEl.innerText = "Please fill in all fields";
+    return;
+  }
+
+  fetch("http://localhost:3000/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email_id: email, password: password })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === "success") {
+      localStorage.setItem("user_id", data.user.user_id);
+      localStorage.setItem("user_name", data.user.full_name);
+      window.location.href = "categories.html";
+    } else {
+      msgEl.innerText = "Invalid email or password";
+    }
+  })
+  .catch(err => {
+    msgEl.innerText = "Server error. Is the backend running?";
+  });
+}
+</script>
+
+</body>
+</html>

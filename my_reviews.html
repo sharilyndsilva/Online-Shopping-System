@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Reviews | ShopEZ</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fas fa-shopping-bag"></i> ShopEZ
+    </div>
+    <div class="nav-links">
+      <a href="categories.html"><i class="fas fa-th-large"></i> Home</a>
+      <a href="wishlist.html"><i class="fas fa-heart"></i> Wishlist</a>
+      <a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a>
+      <a href="orders.html"><i class="fas fa-box"></i> Orders</a>
+      <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+  </nav>
+
+  <div class="container animate-fade">
+    <header style="margin-bottom: 3rem;">
+      <h1>My <span class="text-gradient">Reviews</span></h1>
+      <p style="color: var(--text-muted);">Manage your feedback and ratings</p>
+    </header>
+
+    <div id="myreviews" class="grid">
+      <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+        <i class="fas fa-spinner fa-spin fa-2x"></i>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (!localStorage.getItem("user_id")) {
+      window.location.href = "login.html";
+    }
+
+    const USER_ID = localStorage.getItem("user_id");
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    fetch(`http://localhost:3000/reviews/user/${USER_ID}`)
+      .then(res => res.json())
+      .then(data => {
+        let html = "";
+        if (data.length === 0) {
+          document.getElementById("myreviews").innerHTML = `
+        <div class="glass card animate-fade" style="grid-column: 1/-1; text-align:center; padding: 4rem;">
+          <i class="fas fa-pen-nib fa-4x" style="color: var(--glass-border); margin-bottom: 1.5rem;"></i>
+          <h3>No reviews yet</h3>
+          <p>You haven't shared any feedback on products yet.</p>
+        </div>
+      `;
+          return;
+        }
+
+        data.forEach(r => {
+          const stars = "⭐".repeat(r.rating);
+          html += `
+        <div class="glass card animate-fade">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+             <h3 style="font-size: 1.1rem;">${r.p_name}</h3>
+             <button class="secondary" onclick="deleteReview(${r.product_id})" style="padding: 0.4rem; color: var(--danger);">
+               <i class="fas fa-trash"></i>
+             </button>
+          </div>
+          <div style="color: #fbbf24; margin-bottom: 0.5rem; font-size: 0.9rem;">${stars}</div>
+          <p style="font-style: italic; color: var(--text-main); line-height: 1.6;">"${r.review_text}"</p>
+        </div>
+      `;
+        });
+        document.getElementById("myreviews").innerHTML = html;
+      });
+
+    function deleteReview(product_id) {
+      if (!confirm("Delete this review?")) return;
+      fetch(`http://localhost:3000/reviews/${USER_ID}/${product_id}`, {
+        method: "DELETE"
+      })
+        .then(res => res.text())
+        .then(msg => {
+          location.reload();
+        });
+    }
+  </script>
+
+</body>
+
+</html>

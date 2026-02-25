@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart | ShopEZ</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fas fa-shopping-bag"></i> ShopEZ
+    </div>
+    <div class="nav-links">
+      <a href="categories.html"><i class="fas fa-th-large"></i> Home</a>
+      <a href="wishlist.html"><i class="fas fa-heart"></i> Wishlist</a>
+      <a href="cart.html" class="active"><i class="fas fa-shopping-cart"></i> Cart</a>
+      <a href="orders.html"><i class="fas fa-box"></i> Orders</a>
+      <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+  </nav>
+
+  <div class="container animate-fade">
+    <header style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: baseline;">
+      <div>
+        <h1>Shopping <span class="text-gradient">Cart</span></h1>
+        <p style="color: var(--text-muted);">Review your items before checkout</p>
+      </div>
+    </header>
+
+    <div style="display: grid; grid-template-columns: 1fr 350px; gap: 2rem; align-items: start;">
+      <div id="cart-items" class="animate-fade">
+        <!-- Cart items injected here -->
+        <div style="text-align: center; padding: 3rem;">
+          <i class="fas fa-spinner fa-spin fa-2x"></i>
+        </div>
+      </div>
+
+      <div id="summary-section" class="glass card animate-fade"
+        style="display: none; padding: 2rem; position: sticky; top: 100px;">
+        <h3 style="margin-bottom: 1.5rem;">Order Summary</h3>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+          <span>Subtotal</span>
+          <span id="subtotal">₹0</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+          <span>Shipping</span>
+          <span style="color: var(--success);">FREE</span>
+        </div>
+        <div
+          style="border-top: 1px solid var(--glass-border); padding-top: 1rem; margin-top: 1rem; display: flex; justify-content: space-between;">
+          <span style="font-weight: 700; font-size: 1.25rem;">Total</span>
+          <span id="final-total" style="font-weight: 700; font-size: 1.25rem; color: var(--secondary);">₹0</span>
+        </div>
+        <button onclick="placeOrder()" style="width: 100%; margin-top: 2rem; height: 3.5rem; font-size: 1.1rem;">
+          Checkout Now <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (!localStorage.getItem("user_id")) {
+      window.location.href = "login.html";
+    }
+    const USER_ID = localStorage.getItem("user_id");
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    fetch(`http://localhost:3000/cart/${USER_ID}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.length === 0) {
+          document.getElementById("cart-items").innerHTML = `
+        <div class="glass card animate-fade" style="text-align:center; padding: 4rem;">
+          <i class="fas fa-shopping-cart fa-4x" style="color: var(--glass-border); margin-bottom: 1.5rem;"></i>
+          <h3>Your cart is empty</h3>
+          <p style="margin-bottom: 1.5rem;">Looks like you haven't added anything yet.</p>
+          <button onclick="location.href='categories.html'">Start Shopping</button>
+        </div>
+      `;
+          return;
+        }
+
+        document.getElementById("summary-section").style.display = "block";
+        let html = "";
+        let total = 0;
+
+        data.forEach(item => {
+          const itemTotal = item.price * item.quantity;
+          total += itemTotal;
+
+          html += `
+        <div class="glass card animate-fade" style="flex-direction: row; align-items: center; margin-bottom: 1rem; padding: 1.5rem;">
+          <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.03); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-right: 1.5rem;">
+            <i class="fas fa-box fa-2x" style="color: var(--glass-border)"></i>
+          </div>
+          <div style="flex-grow: 1;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">${item.p_name}</h3>
+            <p>₹${item.price.toLocaleString()} × ${item.quantity}</p>
+          </div>
+          <div style="text-align: right; margin-right: 2rem;">
+            <p style="font-weight: 700; color: var(--text-main); font-size: 1.1rem;">₹${itemTotal.toLocaleString()}</p>
+          </div>
+          <button class="secondary" onclick="removeFromCart(${item.product_id})" style="padding: 0.5rem; width: 40px; height: 40px; border-radius: 10px;">
+            <i class="fas fa-trash-alt" style="color: var(--danger)"></i>
+          </button>
+        </div>
+      `;
+        });
+
+        document.getElementById("cart-items").innerHTML = html;
+        document.getElementById("subtotal").innerText = `₹${total.toLocaleString()}`;
+        document.getElementById("final-total").innerText = `₹${total.toLocaleString()}`;
+      });
+
+    function placeOrder() {
+      window.location.href = "address.html";
+    }
+
+    function removeFromCart(product_id) {
+      if (!confirm("Remove this item?")) return;
+      fetch(`http://localhost:3000/cart/${USER_ID}/${product_id}`, {
+        method: "DELETE"
+      })
+        .then(res => res.text())
+        .then(msg => {
+          location.reload();
+        });
+    }
+  </script>
+
+</body>
+
+</html>

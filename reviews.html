@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reviews | ShopEZ</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fas fa-shopping-bag"></i> ShopEZ
+    </div>
+    <div class="nav-links">
+      <a href="categories.html"><i class="fas fa-th-large"></i> Home</a>
+      <a href="wishlist.html"><i class="fas fa-heart"></i> Wishlist</a>
+      <a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a>
+      <a href="orders.html"><i class="fas fa-box"></i> Orders</a>
+      <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+  </nav>
+
+  <div class="container animate-fade">
+    <div style="display: grid; grid-template-columns: 400px 1fr; gap: 3rem; align-items: start;">
+
+      <!-- Review Form -->
+      <div class="glass card animate-fade" style="padding: 2.5rem; position: sticky; top: 100px;">
+        <h2 class="text-gradient">Write a Review</h2>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Share your experience with other customers.</p>
+
+        <div class="form-group">
+          <label for="rating"><i class="fas fa-star" style="color:#fbbf24"></i> Rating (1-5)</label>
+          <select id="rating" style="width: 100%;">
+            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+            <option value="4">⭐⭐⭐⭐ Good</option>
+            <option value="3">⭐⭐⭐ Average</option>
+            <option value="2">⭐⭐ Fair</option>
+            <option value="1">⭐ Poor</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="review_text"><i class="fas fa-pen"></i> Your Review</label>
+          <textarea id="review_text" rows="5" placeholder="What did you like or dislike?"></textarea>
+        </div>
+
+        <button onclick="addReview()" style="width: 100%; height: 3.5rem;">
+          Submit Review <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+
+      <!-- Review List -->
+      <div>
+        <h2 style="margin-bottom: 2rem;">Customer <span class="text-gradient">Feedback</span></h2>
+        <div id="reviews" style="display: flex; flex-direction: column; gap: 1.5rem;">
+          <div style="text-align: center; padding: 3rem;">
+            <i class="fas fa-spinner fa-spin fa-2x"></i>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    if (!localStorage.getItem("user_id")) {
+      window.location.href = "login.html";
+    }
+
+    const USER_ID = localStorage.getItem("user_id");
+    const params = new URLSearchParams(window.location.search);
+    const PRODUCT_ID = params.get("product_id");
+
+    if (!PRODUCT_ID) {
+      window.location.href = "categories.html";
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    // Load reviews
+    fetch(`http://localhost:3000/reviews/product/${PRODUCT_ID}`)
+      .then(res => res.json())
+      .then(data => {
+        let html = "";
+        if (data.length === 0) {
+          html = `
+        <div class="glass card" style="text-align:center; padding: 3rem;">
+          <i class="fas fa-comment-slash fa-3x" style="color:var(--glass-border); margin-bottom:1rem;"></i>
+          <h3>No reviews yet</h3>
+          <p style="color:var(--text-muted)">Be the first to review this product!</p>
+        </div>
+      `;
+        } else {
+          data.forEach(r => {
+            const stars = "⭐".repeat(r.rating);
+            html += `
+          <div class="glass card animate-fade" style="padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <div style="display: flex; align-items: center; gap: 1rem;">
+                <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700;">
+                  ${r.full_name.charAt(0)}
+                </div>
+                <div>
+                  <h4 style="color:white">${r.full_name}</h4>
+                  <p style="font-size: 0.8rem; color: var(--text-muted)">Verified Purchase</p>
+                </div>
+              </div>
+              <div style="color: #fbbf24; font-size: 0.9rem;">${stars}</div>
+            </div>
+            <p style="color:var(--text-main); font-style: italic; line-height: 1.7;">"${r.review_text}"</p>
+          </div>
+        `;
+          });
+        }
+        document.getElementById("reviews").innerHTML = html;
+      });
+
+    function addReview() {
+      const rating = document.getElementById("rating").value;
+      const text = document.getElementById("review_text").value;
+
+      if (!text) {
+        alert("Please write something in your review");
+        return;
+      }
+
+      fetch("http://localhost:3000/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: USER_ID,
+          product_id: PRODUCT_ID,
+          rating: rating,
+          review_text: text
+        })
+      })
+        .then(res => res.text())
+        .then(msg => {
+          location.reload();
+        });
+    }
+  </script>
+
+</body>
+
+</html>

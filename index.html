@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopEZ | Premium Shopping Experience</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hero {
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 1rem;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin-bottom: 3rem;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .floating-icons i {
+            position: absolute;
+            opacity: 0.1;
+            z-index: -1;
+            animation: float 10s infinite ease-in-out;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0);
+            }
+
+            50% {
+                transform: translateY(-30px) rotate(10deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-shopping-bag"></i> ShopEZ
+        </div>
+        <div class="nav-links">
+            <a href="login.html">Sign In</a>
+            <a href="register.html" class="active">Join Now</a>
+        </div>
+    </nav>
+
+    <div class="hero animate-fade">
+        <div class="floating-icons">
+            <i class="fas fa-laptop" style="top: 20%; left: 10%; font-size: 4rem;"></i>
+            <i class="fas fa-tshirt" style="top: 60%; left: 15%; font-size: 5rem;"></i>
+            <i class="fas fa-book" style="top: 30%; right: 12%; font-size: 4rem;"></i>
+            <i class="fas fa-gem" style="top: 70%; right: 18%; font-size: 6rem;"></i>
+        </div>
+
+        <h1 class="text-gradient">Elevate Your Lifestyle</h1>
+        <p>Experience the future of online shopping with ShopEZ. Premium products, seamless checkout, and curated
+            collections tailored just for you.</p>
+
+        <div class="cta-group">
+            <button onclick="window.location.href='register.html'" style="padding: 1.5rem 3rem; font-size: 1.25rem;">
+                Get Started <i class="fas fa-user-plus"></i>
+            </button>
+            <button class="secondary" onclick="window.location.href='login.html'"
+                style="padding: 1.5rem 3rem; font-size: 1.25rem;">
+                Sign In <i class="fas fa-sign-in-alt"></i>
+            </button>
+        </div>
+    </div>
+
+    <footer style="text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+        &copy; 2026 ShopEZ Premium. Powered by Oracle Database.
+    </footer>
+
+</body>
+
+</html>

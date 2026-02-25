@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | ShopEZ Premium</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+  <div class="container">
+    <div class="auth-box glass animate-fade">
+      <div class="nav-brand" style="justify-content: center; margin-bottom: 2rem;">
+        <i class="fas fa-shopping-bag"></i> ShopEZ
+      </div>
+
+      <h1 class="text-gradient">Join the Club</h1>
+      <p style="color: var(--text-muted); margin-bottom: 2rem;">Create your account for premium shopping experience.</p>
+
+      <div class="form-group">
+        <label for="name"><i class="fas fa-user"></i> Full Name</label>
+        <input type="text" id="name" placeholder="John Doe" required>
+      </div>
+
+      <div class="form-group">
+        <label for="email"><i class="fas fa-envelope"></i> Email Address</label>
+        <input type="email" id="email" placeholder="john@example.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password"><i class="fas fa-lock"></i> Password</label>
+        <input type="password" id="password" placeholder="••••••••" required>
+      </div>
+
+      <div class="form-group">
+        <label for="phone"><i class="fas fa-phone"></i> Phone Number</label>
+        <input type="text" id="phone" placeholder="+91 98765 43210" required>
+      </div>
+
+      <button onclick="register()" style="width: 100%; padding: 1rem; margin-top: 1rem;">
+        Register Now <i class="fas fa-user-plus"></i>
+      </button>
+
+      <p id="msg" style="margin-top: 1rem; font-weight: 500;"></p>
+
+      <div style="margin-top: 2rem; border-top: 1px solid var(--glass-border); padding-top: 1.5rem;">
+        <p style="color: var(--text-muted);">
+          Already have an account?
+          <a href="login.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function register() {
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const phone = document.getElementById("phone").value;
+      const msgEl = document.getElementById("msg");
+
+      if (!name || !email || !password || !phone) {
+        msgEl.innerHTML = `<span style="color: var(--danger)">Please fill in all fields</span>`;
+        return;
+      }
+
+      fetch("http://localhost:3000/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: name,
+          email_id: email,
+          password: password,
+          phone_no: phone
+        })
+      })
+        .then(async res => {
+          const data = await res.text();
+          if (res.ok) {
+            msgEl.innerHTML = `<span style="color: var(--success)">Success! Redirecting to login...</span>`;
+            setTimeout(() => { window.location.href = "login.html"; }, 1500);
+          } else {
+            msgEl.innerHTML = `<span style="color: var(--danger)">${data}</span>`;
+          }
+        })
+        .catch(err => {
+          msgEl.innerHTML = `<span style="color: var(--danger)">Server is OFF. Start 'node server.js'</span>`;
+        });
+    }
+  </script>
+
+</body>
+
+</html>

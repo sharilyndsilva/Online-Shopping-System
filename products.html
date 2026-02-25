@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products | ShopEZ</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fas fa-shopping-bag"></i> ShopEZ
+    </div>
+    <div class="nav-links">
+      <a href="categories.html"><i class="fas fa-th-large"></i> Home</a>
+      <a href="wishlist.html"><i class="fas fa-heart"></i> Wishlist</a>
+      <a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a>
+      <a href="orders.html"><i class="fas fa-box"></i> Orders</a>
+      <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+  </nav>
+
+  <div class="container animate-fade">
+    <header style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h1 id="category-name">Products</h1>
+        <p style="color: var(--text-muted);">Handpicked quality products for you</p>
+      </div>
+      <a href="categories.html" class="secondary"
+        style="text-decoration: none; padding: 0.5rem 1rem; border-radius: 12px; background: rgba(255,255,255,0.05); color:white;">
+        <i class="fas fa-chevron-left"></i> Back
+      </a>
+    </header>
+
+    <div id="products" class="grid">
+      <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+        <i class="fas fa-spinner fa-spin fa-2x"></i>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (!localStorage.getItem("user_id")) {
+      window.location.href = "login.html";
+    }
+
+    const USER_ID = localStorage.getItem("user_id");
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const categoryId = params.get("category_id");
+
+    if (!categoryId) {
+      window.location.href = "categories.html";
+    }
+
+    // Fetch products
+    fetch(`http://localhost:3000/products/${categoryId}`)
+      .then(res => res.json())
+      .then(data => {
+        let html = "";
+        if (data.length === 0) {
+          document.getElementById("products").innerHTML = "<div style='grid-column:1/-1; text-align:center;'><h3>No products found in this category.</h3></div>";
+          return;
+        }
+
+        data.forEach(p => {
+          html += `
+        <div class="card glass animate-fade">
+          <div style="height: 180px; background: rgba(255,255,255,0.03); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+            <i class="fas fa-image fa-3x" style="color: var(--glass-border)"></i>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <h3 style="margin-bottom: 0;">${p.p_name}</h3>
+            <span class="badge badge-success">${p.brand}</span>
+          </div>
+          <p style="flex-grow: 1;">${p.details}</p>
+          <div class="price-tag">₹${p.price.toLocaleString()}</div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+            <button onclick="addToCart(${p.product_id})">
+              <i class="fas fa-cart-plus"></i> Add
+            </button>
+            <button class="secondary" onclick="addToWishlist(${p.product_id})">
+              <i class="fas fa-heart"></i>
+            </button>
+          </div>
+          <button class="secondary" style="width: 100%; margin-top: 0.5rem;" onclick="openReviews(${p.product_id})">
+            <i class="fas fa-star" style="color:#fbbf24"></i> Reviews
+          </button>
+        </div>
+      `;
+        });
+        document.getElementById("products").innerHTML = html;
+      });
+
+    function addToCart(product_id) {
+      fetch("http://localhost:3000/add-to-cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: USER_ID, product_id: product_id, quantity: 1 })
+      })
+        .then(res => res.text())
+        .then(msg => alert(msg));
+    }
+
+    function addToWishlist(product_id) {
+      fetch("http://localhost:3000/wishlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: USER_ID, product_id: product_id })
+      })
+        .then(res => res.text())
+        .then(msg => alert(msg));
+    }
+
+    function openReviews(product_id) {
+      window.location.href = "reviews.html?product_id=" + product_id;
+    }
+  </script>
+
+</body>
+
+</html>

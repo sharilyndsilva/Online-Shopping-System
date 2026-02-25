@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wishlist | ShopEZ</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fas fa-shopping-bag"></i> ShopEZ
+    </div>
+    <div class="nav-links">
+      <a href="categories.html"><i class="fas fa-th-large"></i> Home</a>
+      <a href="wishlist.html" class="active"><i class="fas fa-heart"></i> Wishlist</a>
+      <a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a>
+      <a href="orders.html"><i class="fas fa-box"></i> Orders</a>
+      <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+  </nav>
+
+  <div class="container animate-fade">
+    <header style="margin-bottom: 3rem;">
+      <h1>My <span class="text-gradient">Wishlist</span></h1>
+      <p style="color: var(--text-muted);">Products you've saved for later</p>
+    </header>
+
+    <div id="wishlist" class="grid">
+      <!-- Wishlist items will be injected here -->
+      <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+        <i class="fas fa-spinner fa-spin fa-2x"></i>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (!localStorage.getItem("user_id")) {
+      window.location.href = "login.html";
+    }
+
+    const USER_ID = localStorage.getItem("user_id");
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    fetch(`http://localhost:3000/wishlist/${USER_ID}`)
+      .then(res => res.json())
+      .then(data => {
+        let html = "";
+
+        if (data.length === 0) {
+          document.getElementById("wishlist").innerHTML = `
+        <div class="glass card animate-fade" style="grid-column: 1/-1; text-align:center; padding: 4rem;">
+          <i class="fas fa-heart-broken fa-4x" style="color: var(--glass-border); margin-bottom: 1.5rem;"></i>
+          <h3>Your wishlist is empty</h3>
+          <p style="margin-bottom: 1.5rem;">Save items you love to see them here.</p>
+          <button onclick="location.href='categories.html'">Go Shopping</button>
+        </div>
+      `;
+          return;
+        }
+
+        data.forEach(p => {
+          html += `
+        <div class="card glass animate-fade">
+          <div style="height: 150px; background: rgba(255,255,255,0.03); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+            <i class="fas fa-heart fa-3x" style="color: var(--secondary); opacity: 0.5;"></i>
+          </div>
+          <h3>${p.p_name}</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">${p.brand || 'Premium Brand'}</p>
+          <div class="price-tag" style="margin-bottom: 1.5rem;">₹${p.price.toLocaleString()}</div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 50px; gap: 0.5rem;">
+            <button onclick="addToCart(${p.product_id})">
+              <i class="fas fa-cart-plus"></i> Add to Cart
+            </button>
+            <button class="secondary" onclick="removeFromWishlist(${p.product_id})" style="color: var(--danger);">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </div>
+        </div>
+      `;
+        });
+
+        document.getElementById("wishlist").innerHTML = html;
+      });
+
+    function addToCart(pid) {
+      fetch("http://localhost:3000/add-to-cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: USER_ID, product_id: pid, quantity: 1 })
+      })
+        .then(res => res.text())
+        .then(msg => {
+          alert(msg);
+        });
+    }
+
+    function removeFromWishlist(product_id) {
+      if (!confirm("Remove from wishlist?")) return;
+      fetch(`http://localhost:3000/wishlist/${USER_ID}/${product_id}`, {
+        method: "DELETE"
+      })
+        .then(res => res.text())
+        .then(msg => {
+          location.reload();
+        });
+    }
+  </script>
+
+</body>
+
+</html>
